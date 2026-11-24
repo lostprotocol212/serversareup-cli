@@ -1,0 +1,60 @@
+{
+  "name": "@serversareup/cli",
+  "version": "0.3.0",
+  "description": "CLI for managing ServersAreUp KVM servers, Resource Manager, Managed Cloud Storage, Security, Identity & Cloud SaaS via the public v1 REST API.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "sau": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lostprotocol212/serversareup-cli.git"
+  },
+  "homepage": "https://serversareup.com/docs/cli",
+  "bugs": {
+    "url": "https://github.com/lostprotocol212/serversareup-cli/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test:client": "npm run build && node --test test/*.test.mjs",
+    "prepublishOnly": "npm run build",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.config.cjs"
+  },
+  "keywords": [
+    "serversareup",
+    "cli",
+    "vps",
+    "cloud",
+    "vm",
+    "infrastructure",
+    "devops",
+    "ssh",
+    "docker",
+    "game-servers",
+    "mcp"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^13.0.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "@types/node": "^22.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
