@@ -2,19 +2,31 @@ name: Build, Test & Publish Package
 on:
   push:
     branches: [main]
+  pull_request:
   release:
     types: [published]
 
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [20, 22]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node }}
       - run: npm install --ignore-scripts --no-audit --no-fund
-      - run: npm run build
+      - run: npm test
 
   publish:
     if: github.event_name == 'release'
@@ -31,6 +43,12 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm run build
-      - run: npm publish --provenance --access public
+      - name: Publish to npm when NPM_TOKEN is configured
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NODE_AUTH_TOKEN" ]; then
+            npm publish --provenance --access public
+          else
+            echo "::notice::NPM_TOKEN secret not configured; skipping npm publish."
+          fi

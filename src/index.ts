@@ -27,7 +27,7 @@ import { registerOrderCommands } from './commands/orders.js';
 import { registerCloudPlatformCommands } from './commands/cloud-platform.js';
 import { registerUpdateCommands } from './commands/updates.js';
 
-const CLI_VERSION = '0.3.0';
+const CLI_VERSION = '0.3.1';
 
 export function buildProgram(): Command {
   const program = new Command();

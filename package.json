@@ -1,6 +1,6 @@
 {
   "name": "@serversareup/cli",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "CLI for managing ServersAreUp KVM servers, Resource Manager, Managed Cloud Storage, Security, Identity & Cloud SaaS via the public v1 REST API.",
   "type": "module",
   "main": "dist/index.js",
@@ -26,11 +26,11 @@
   },
   "scripts": {
     "build": "tsc",
-    "test:client": "npm run build && node --test test/*.test.mjs",
+    "test:client": "npm run build && node --test",
     "prepublishOnly": "npm run build",
     "dev": "tsx src/index.ts",
     "start": "node dist/index.js",
-    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --config jest.config.cjs"
+    "test": "npm run build && node --test"
   },
   "keywords": [
     "serversareup",

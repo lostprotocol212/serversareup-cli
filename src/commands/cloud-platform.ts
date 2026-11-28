@@ -434,7 +434,7 @@ export function registerCloudPlatformCommands(program: Command): void {
   // ---------------------------------------------------------------------------
   const netCmd = program
     .command('network')
-    .description('Manage VPCs, firewalls, WireGuard tunnels, checkpoints, DNS, APIM & Bastion');
+    .description('Manage VPCs, firewalls, WireGuard tunnels, checkpoints, DNS, APIM & Access Gateway');
 
   netCmd
     .command('list')
@@ -521,43 +521,45 @@ export function registerCloudPlatformCommands(program: Command): void {
     });
 
   netCmd
-    .command('bastion-list')
-    .description('List zero-public-IP Cloud Bastion hosts and JIT sessions')
+    .command('access-gateway-list')
+    .alias('bastion-list')
+    .description('List zero-public-IP Access Gateway hosts and JIT sessions')
     .action(async function (this: Command) {
-      emit(await createClient().callV1('GET', '/bastion'), this);
+      emit(await createClient().callV1('GET', '/access-gateway'), this);
     });
 
   // ---------------------------------------------------------------------------
-  // 9. sau keyvault
+  // 9. sau secrets (alias: keyvault)
   // ---------------------------------------------------------------------------
   const kvCmd = program
-    .command('keyvault')
-    .description('Manage AES-256-GCM envelope-encrypted Key Vault secrets');
+    .command('secrets')
+    .alias('keyvault')
+    .description('Manage AES-256-GCM envelope-encrypted Secrets & KMS entries');
 
   kvCmd
     .command('list')
-    .description('List secret metadata in a Key Vault')
+    .description('List secret metadata in Secrets & KMS')
     .option('-v, --vault <vaultName>', 'Vault name', 'default-vault')
     .action(async function (this: Command, opts: { vault: string }) {
-      emit(await createClient().callV1('GET', `/vault/secrets?vault=${encodeURIComponent(opts.vault)}`), this);
+      emit(await createClient().callV1('GET', `/secrets?vault=${encodeURIComponent(opts.vault)}`), this);
     });
 
   kvCmd
     .command('secret-get <name>')
-    .description('Read and decrypt a Key Vault secret')
+    .description('Read and decrypt a stored secret')
     .option('-v, --vault <vaultName>', 'Vault name', 'default-vault')
     .action(async function (this: Command, name: string, opts: { vault: string }) {
       const qs = new URLSearchParams({ vault: opts.vault, name });
-      emit(await createClient().callV1('GET', `/vault/secrets?${qs.toString()}`), this);
+      emit(await createClient().callV1('GET', `/secrets?${qs.toString()}`), this);
     });
 
   kvCmd
     .command('secret-set <name> <value>')
-    .description('Store a new versioned secret in Key Vault')
+    .description('Store a new versioned secret in Secrets & KMS')
     .option('-v, --vault <vaultName>', 'Vault name', 'default-vault')
     .option('--content-type <ct>', 'MIME content type', 'text/plain')
     .action(async function (this: Command, name: string, value: string, opts: { vault: string; contentType: string }) {
-      const res = await createClient().callV1('POST', '/vault/secrets', {
+      const res = await createClient().callV1('POST', '/secrets', {
         vaultName: opts.vault,
         name,
         value,
@@ -567,10 +569,11 @@ export function registerCloudPlatformCommands(program: Command): void {
     });
 
   // ---------------------------------------------------------------------------
-  // 10. sau cosmosdb
+  // 10. sau cloud-db (alias: cosmosdb)
   // ---------------------------------------------------------------------------
   const cosmosCmd = program
-    .command('cosmosdb')
+    .command('cloud-db')
+    .alias('cosmosdb')
     .description('Manage SAU Multi-Model Cloud Database & pgvector instances');
 
   cosmosCmd
@@ -727,10 +730,11 @@ export function registerCloudPlatformCommands(program: Command): void {
     });
 
   // ---------------------------------------------------------------------------
-  // 13. sau sentinel
+  // 13. sau cloud-siem (aliases: siem, sentinel)
   // ---------------------------------------------------------------------------
   const sentinelCmd = program
-    .command('sentinel')
+    .command('cloud-siem')
+    .aliases(['siem', 'sentinel'])
     .description('Operate SAU Cloud SIEM, threat hunting, and SOAR playbooks');
 
   sentinelCmd
@@ -739,14 +743,14 @@ export function registerCloudPlatformCommands(program: Command): void {
     .option('--kql <query>', 'Optional KQL query')
     .action(async function (this: Command, opts: { kql?: string }) {
       const qs = opts.kql ? `?kql=${encodeURIComponent(opts.kql)}` : '';
-      emit(await createClient().callV1('GET', `/sentinel${qs}`), this);
+      emit(await createClient().callV1('GET', `/cloud-siem${qs}`), this);
     });
 
   sentinelCmd
     .command('kql <query>')
     .description('Execute a KQL threat-hunting query against SAU Cloud SIEM')
     .action(async function (this: Command, query: string) {
-      const res = await createClient().callV1('POST', '/sentinel', {
+      const res = await createClient().callV1('POST', '/cloud-siem', {
         action: 'run-kql',
         kql: query,
       });
@@ -764,7 +768,7 @@ export function registerCloudPlatformCommands(program: Command): void {
       name: string,
       opts: { severity: string; action: string; webhook?: string },
     ) {
-      const res = await createClient().callV1('POST', '/sentinel', {
+      const res = await createClient().callV1('POST', '/cloud-siem', {
         action: 'create-playbook',
         name,
         minSeverity: opts.severity,
@@ -778,7 +782,7 @@ export function registerCloudPlatformCommands(program: Command): void {
     .command('triage <incidentId>')
     .description('Run automated AI incident triage on a Cloud SIEM incident')
     .action(async function (this: Command, incidentId: string) {
-      const res = await createClient().callV1('POST', '/sentinel', {
+      const res = await createClient().callV1('POST', '/cloud-siem', {
         action: 'triage-ai',
         incidentId,
       });
@@ -796,14 +800,14 @@ export function registerCloudPlatformCommands(program: Command): void {
     .command('posture')
     .description('Show Cloud Secure Score, EASM findings, and Data Governance classifications')
     .action(async function (this: Command) {
-      emit(await createClient().callV1('GET', '/defender-purview'), this);
+      emit(await createClient().callV1('GET', '/security-posture'), this);
     });
 
   secCmd
     .command('scan')
     .description('Trigger a live Cloud CSPM posture scan')
     .action(async function (this: Command) {
-      emit(await createClient().callV1('POST', '/defender-purview', { action: 'scan-posture' }), this);
+      emit(await createClient().callV1('POST', '/security-posture', { action: 'scan-posture' }), this);
     });
 
   secCmd
@@ -811,7 +815,7 @@ export function registerCloudPlatformCommands(program: Command): void {
     .description('Scan an external domain for EASM attack surface exposure')
     .action(async function (this: Command, domain: string) {
       emit(
-        await createClient().callV1('POST', '/defender-purview', {
+        await createClient().callV1('POST', '/security-posture', {
           action: 'scan-easm',
           assetTarget: domain,
         }),
@@ -820,17 +824,18 @@ export function registerCloudPlatformCommands(program: Command): void {
     });
 
   // ---------------------------------------------------------------------------
-  // 15. sau entra
+  // 15. sau identity (alias: entra)
   // ---------------------------------------------------------------------------
   const entraCmd = program
-    .command('entra')
+    .command('identity')
+    .alias('entra')
     .description('Manage Cloud Identity Governance, Zero-Trust Access (ZTNA), and Verified Credentials');
 
   entraCmd
     .command('show')
     .description('Show Cloud Identity Governance, Zero-Trust Access, and Verified Credentials snapshot')
     .action(async function (this: Command) {
-      emit(await createClient().callV1('GET', '/entra-suite'), this);
+      emit(await createClient().callV1('GET', '/identity-governance'), this);
     });
 
   entraCmd
@@ -838,7 +843,7 @@ export function registerCloudPlatformCommands(program: Command): void {
     .description('Evaluate Zero-Trust Zero-Trust Access policy for a destination host')
     .action(async function (this: Command, destination: string) {
       emit(
-        await createClient().callV1('POST', '/entra-suite', {
+        await createClient().callV1('POST', '/identity-governance', {
           action: 'evaluate-gsa',
           destination,
         }),
@@ -852,7 +857,7 @@ export function registerCloudPlatformCommands(program: Command): void {
     .option('--type <vcType>', 'VerifiedEmployee | ZeroTrustContractor | HardwareEnclaveOperator | CustomerKYB', 'VerifiedEmployee')
     .action(async function (this: Command, subjectDisplayName: string, opts: { type: string }) {
       emit(
-        await createClient().callV1('POST', '/entra-suite', {
+        await createClient().callV1('POST', '/identity-governance', {
           subjectDisplayName,
           credentialType: opts.type,
         }),
@@ -892,18 +897,18 @@ export function registerCloudPlatformCommands(program: Command): void {
   // ---------------------------------------------------------------------------
   const iotCmd = program
     .command('iot')
-    .description('Manage IoT Hub Device Twins, Digital Twins, and Resiliency Chaos drills');
+    .description('Manage IoT Device Broker, Spatial Asset Graph, and Resiliency Chaos drills');
 
   iotCmd
     .command('show')
-    .description('Show IoT Hub devices, Digital Twins graph, and Chaos experiments')
+    .description('Show IoT devices, Spatial Asset Graph, and Chaos experiments')
     .action(async function (this: Command) {
       emit(await createClient().callV1('GET', '/iot-chaos'), this);
     });
 
   iotCmd
     .command('chaos-run <name> [targetResource]')
-    .description('Run a safe Resiliency Chaos resiliency drill')
+    .description('Run a safe Resiliency Chaos drill')
     .option('--fault <faultType>', 'LATENCY_INJECTION | ORIGIN_BLACKHOLE_SIM | DNS_FAILOVER_DRILL', 'LATENCY_INJECTION')
     .action(async function (this: Command, name: string, targetResource = 'sau-primary-origin', opts: { fault: string }) {
       emit(
@@ -919,26 +924,27 @@ export function registerCloudPlatformCommands(program: Command): void {
 
   iotCmd
     .command('twin-upsert <twinName>')
-    .description('Create or update a Digital Twin node')
+    .description('Create or update a Spatial Asset Graph node')
     .action(async function (this: Command, twinName: string) {
       emit(await createClient().callV1('POST', '/iot-chaos', { twinName }), this);
     });
 
   // ---------------------------------------------------------------------------
-  // 19. sau appconfig
+  // 19. sau flags (alias: appconfig)
   // ---------------------------------------------------------------------------
   const appCfgCmd = program
-    .command('appconfig')
-    .description('Manage App Configuration key-values and feature flags');
+    .command('flags')
+    .alias('appconfig')
+    .description('Manage Dynamic Config key-values and feature flags');
 
   appCfgCmd
     .command('list')
-    .description('List App Configuration entries and feature flags')
+    .description('List Dynamic Config entries and feature flags')
     .option('-s, --store <storeName>', 'Store name', 'default-config')
     .option('-l, --label <label>', 'Environment label', 'production')
     .action(async function (this: Command, opts: { store: string; label: string }) {
       const qs = new URLSearchParams({ store: opts.store, label: opts.label });
-      emit(await createClient().callV1('GET', `/app-config?${qs.toString()}`), this);
+      emit(await createClient().callV1('GET', `/feature-flags?${qs.toString()}`), this);
     });
 
   appCfgCmd
@@ -954,7 +960,7 @@ export function registerCloudPlatformCommands(program: Command): void {
       opts: { store: string; label: string; flag?: boolean },
     ) {
       emit(
-        await createClient().callV1('POST', '/app-config', {
+        await createClient().callV1('POST', '/feature-flags', {
           storeName: opts.store,
           label: opts.label,
           key,
@@ -966,10 +972,11 @@ export function registerCloudPlatformCommands(program: Command): void {
     });
 
   // ---------------------------------------------------------------------------
-  // 20. sau servicebus
+  // 20. sau queues (alias: servicebus)
   // ---------------------------------------------------------------------------
   const sbCmd = program
-    .command('servicebus')
+    .command('queues')
+    .alias('servicebus')
     .description('Publish and receive CloudEvents on Cloud Message Bus queues/topics');
 
   sbCmd
@@ -978,7 +985,7 @@ export function registerCloudPlatformCommands(program: Command): void {
     .option('-m, --max <n>', 'Max messages (1-50)', '10')
     .action(async function (this: Command, entityId: string, opts: { max: string }) {
       const qs = new URLSearchParams({ entityId, max: opts.max });
-      emit(await createClient().callV1('GET', `/service-bus?${qs.toString()}`), this);
+      emit(await createClient().callV1('GET', `/queues?${qs.toString()}`), this);
     });
 
   sbCmd
@@ -987,7 +994,7 @@ export function registerCloudPlatformCommands(program: Command): void {
     .option('--subject <subject>', 'Optional CloudEvents subject')
     .action(async function (this: Command, entityId: string, jsonBody: string, opts: { subject?: string }) {
       emit(
-        await createClient().callV1('POST', '/service-bus', {
+        await createClient().callV1('POST', '/queues', {
           entityId,
           subject: opts.subject,
           data: parseJsonSafe(jsonBody),
@@ -1030,7 +1037,7 @@ export function registerCloudPlatformCommands(program: Command): void {
   // ---------------------------------------------------------------------------
   const govCmd = program
     .command('governance')
-    .description('Inspect Cloud Policy compliance, FinOps Advisor, and Recovery Vaults');
+    .description('Inspect Cloud Policy compliance, FinOps Advisor, and Recovery Stores');
 
   govCmd
     .command('show')
@@ -1054,10 +1061,11 @@ export function registerCloudPlatformCommands(program: Command): void {
     });
 
   govCmd
-    .command('recovery-vaults')
-    .description('List immutable WORM Recovery Services Vaults and backup items')
+    .command('recovery-stores')
+    .alias('recovery-vaults')
+    .description('List immutable WORM Backup & Recovery Stores and backup items')
     .action(async function (this: Command) {
-      emit(await createClient().callV1('GET', '/recovery-vault'), this);
+      emit(await createClient().callV1('GET', '/backup-recovery'), this);
     });
 
   // ---------------------------------------------------------------------------
@@ -1069,7 +1077,7 @@ export function registerCloudPlatformCommands(program: Command): void {
 
   saasCmd
     .command('catalog')
-    .description('Search the 112-offering Cloud & Commercial SaaS catalog')
+    .description('Search the 139-offering Cloud & Commercial SaaS catalog')
     .option('-q, --query <text>', 'Search keyword')
     .option('-c, --category <cat>', 'Category ID or HOT_2026 | SAAS_ONLY')
     .action(async function (this: Command, opts: { query?: string; category?: string }) {

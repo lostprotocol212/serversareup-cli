@@ -117,7 +117,29 @@ export interface RequestSpec {
   body?: string;
 }
 
-const USER_AGENT = 'sau-cli/0.3.0';
+const USER_AGENT = 'sau-cli/0.3.1';
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+
+/**
+ * Validate SAU_API_BASE before attaching Bearer credentials: rejects credentials/queries/hashes
+ * and requires HTTPS unless targeting local loopback or SAU_ALLOW_INSECURE_HTTP=1.
+ */
+export function validateSauApiBaseUrl(rawBaseUrl: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawBaseUrl);
+  } catch {
+    throw new Error('SAU_API_BASE must be a valid URL (e.g. https://serversareup.com).');
+  }
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new Error('SAU_API_BASE must not contain URL credentials, query parameters, or fragments.');
+  }
+  const allowInsecure = process.env.SAU_ALLOW_INSECURE_HTTP === '1';
+  if (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && (LOOPBACK_HOSTS.has(parsed.hostname) || allowInsecure))) {
+    throw new Error('SAU_API_BASE must use https:// (http:// is allowed only for localhost/127.0.0.1 unless SAU_ALLOW_INSECURE_HTTP=1).');
+  }
+  return parsed.toString().replace(/\/+$/, '');
+}
 
 /**
  * Build the absolute request spec (method, URL, JSON body) for a v1 call.
@@ -130,7 +152,7 @@ export function buildRequest(
   path: string,
   body?: unknown,
 ): RequestSpec {
-  const base = baseUrl.replace(/\/+$/, '');
+  const base = validateSauApiBaseUrl(baseUrl);
   return {
     method,
     url: `${base}/api/v1${path}`,

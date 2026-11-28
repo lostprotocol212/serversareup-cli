@@ -2,9 +2,9 @@
 
 [![Servers Are Up Status](https://serversareup.com/api/badges/status)](https://serversareup.com/status)
 [![Cloud VPS — US KVM Compute](https://serversareup.com/api/badges/cloud-vps)](https://serversareup.com/pricing)
-[![MCP Ready — 129 Scoped Tools](https://serversareup.com/api/badges/mcp-ready)](https://serversareup.com/mcp)
+[![MCP Ready — 195 Tools](https://serversareup.com/api/badges/mcp-ready)](https://serversareup.com/mcp)
 
-Official terminal CLI (`sau` `v0.3.0`) for [Servers Are Up](https://serversareup.com) — wrapping the public **v1 REST API** across KVM servers, orders, snapshots, backups, **Global Update Orchestration & Rollback**, **SAU Resource Manager**, **Managed Cloud Storage Hosted via Microsoft Azure**, Multi-Model Cloud Databases, Key Vault, Cloud Identity, Cloud SIEM, and `112` Cloud & Managed SaaS services.
+Official terminal CLI (`sau` `v0.3.0`) for [Servers Are Up](https://serversareup.com) — wrapping the public **v1 REST API** across KVM servers, orders, snapshots, backups, **Global Update Orchestration & Rollback**, **SAU Resource Manager**, **Managed Cloud Storage Hosted via Microsoft Azure**, Multi-Model Cloud Databases, Secrets Vault, Cloud Identity, OCI Container Registry, Cloud SIEM, and `139` Cloud & Managed SaaS services across `16` families.
 
 ## Installation & Authentication
 
@@ -94,29 +94,33 @@ sau storage plan-purchase BLOB_250GB
 sau acr list
 
 # Multi-Model Cloud Database (Document JSONB, Vector AI, Key-Value, Dedicated SQL)
-sau cosmosdb list -o table
-sau cosmosdb create app-rag-db --model VECTOR_AI
+sau cloud-db list -o table
+sau cloud-db create app-rag-db --model VECTOR_AI
 
-# Key Vault & KMS, Identity (OIDC/SCIM/ZTNA), Cloud SIEM & Security Posture
-sau keyvault list --vault default-vault
-sau keyvault secret-set db-url "postgres://..." --vault default-vault
-sau entra show
-sau sentinel show -o table
-sau sentinel kql "SecurityEvent | where Severity == 'CRITICAL' | limit 25"
+# Secrets & KMS, Identity (OIDC/SCIM/ZTNA), Cloud SIEM & Security Posture
+sau secrets list --vault default-vault
+sau secrets secret-set db-url "postgres://..." --vault default-vault
+sau identity show
+sau cloud-siem show -o table
+sau cloud-siem kql "SecurityEvent | where Severity == 'CRITICAL' | limit 25"
 sau security posture
 
-# Networking, Serverless, Messaging, Workflows, IoT, Governance & 112 SaaS Offerings
+# Networking, Serverless, Messaging, Workflows, IoT, Governance & 139 Cloud/SaaS Offerings
 sau network checkpoints-list
 sau functionapp list
-sau appconfig list --store default-config --label production
-sau servicebus send orders-queue '{"orderId":"ord_101"}'
+sau flags list --store default-config --label production
+sau queues send orders-queue '{"orderId":"ord_101"}'
 sau workflows list
 sau iot show
+sau acr list
 sau governance show
-sau governance recovery-vaults
+sau governance recovery-stores
+sau security posture
 sau saas catalog -o table
 sau saas subscriptions -o table
 ```
+
+Note: `sau` local package v`0.3.0` exposes **34 top-level Commander groups (`105` subcommands)**; unified **Cloud Shell** (`POST /api/v1/cli/exec` and MCP `sau_cli_execute`) expands to **175 commands across 47 groups** (adding `blueprints`, `deployment`, `registry`, `dns`, `api-gateway`, `advisor`, `twins`, `autoscale`, `event-bus`, etc.).
 
 ## Operational Safety & Ordering Contract
 
@@ -130,7 +134,7 @@ sau saas subscriptions -o table
 - **CLI Documentation**: [https://serversareup.com/docs/cli](https://serversareup.com/docs/cli)
 - **Public Guide Library**: [https://serversareup.com/docs/products/cli-install-and-first-commands](https://serversareup.com/docs/products/cli-install-and-first-commands)
 - **REST API v1 & OpenAPI 3.1**: [https://serversareup.com/docs/api](https://serversareup.com/docs/api) (`https://serversareup.com/api/v1/openapi`)
-- **Hosted MCP Server (`129` Tools)**: [https://serversareup.com/docs/mcp](https://serversareup.com/docs/mcp)
+- **Hosted MCP Server (`195` Tools — `6` Public + `189` Scoped, plus Per-Environment `/api/mcp/v1/environments/{envId}`)**: [https://serversareup.com/docs/mcp](https://serversareup.com/docs/mcp)
 - **Managed Cloud Storage (Azure-Backed)**: [https://serversareup.com/cloud-storage](https://serversareup.com/cloud-storage)
 
 ## Environment Variables
