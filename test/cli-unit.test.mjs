@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { buildRequest, validateSauApiBaseUrl } from '../dist/client.js';
+import { generateCliCompletion } from '../dist/commands/completion.js';
 import { DEFAULT_BASE_URL, resolveCredentials } from '../dist/config.js';
-import { applyQuerySelector, formatSimpleYaml } from '../dist/format.js';
+import { applyQuerySelector, formatSimpleYaml, shouldUseColor } from '../dist/format.js';
 import { buildProgram } from '../dist/index.js';
 
 describe('buildRequest & validateSauApiBaseUrl', () => {
@@ -48,12 +49,16 @@ describe('command tree & formatting helpers', () => {
     const aliases = new Set(program.commands.flatMap((c) => c.aliases()));
     assert.ok(aliases.has('keyvault'));
     assert.ok(aliases.has('cosmosdb'));
+    assert.ok(names.includes('completion'));
   });
 
-  it('supports JMESPath query selection and simple YAML formatting', () => {
+  it('supports JMESPath selectors, YAML formatting, NO_COLOR & shell completions', () => {
     const payload = { resourceGroups: [{ name: 'rg-prod', location: 'us-central-sau-1' }, { name: 'rg-ai', location: 'eu-west-sau-1' }] };
     assert.deepEqual(applyQuerySelector(payload, 'resourceGroups[].name'), ['rg-prod', 'rg-ai']);
     assert.equal(applyQuerySelector(payload, 'resourceGroups[1].location'), 'eu-west-sau-1');
     assert.match(formatSimpleYaml({ group: 'rg-prod', locked: true }), /group: rg-prod/);
+    assert.equal(shouldUseColor({ env: { NO_COLOR: '1' }, isTTY: true }), false);
+    assert.match(generateCliCompletion('bash'), /_sau_completions/);
+    assert.match(generateCliCompletion('pwsh'), /Register-ArgumentCompleter/);
   });
 });

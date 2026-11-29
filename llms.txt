@@ -1,0 +1,4 @@
+# @serversareup/cli v0.3.2
+
+Terminal CLI (sau) for Servers Are Up KVM VPS, Resource Manager, Backups & Cloud SaaS.
+- Includes sau completion bash|zsh|fish|pwsh, NO_COLOR support, --query, and -o table|yaml|tsv|json.

@@ -26,8 +26,9 @@ import { registerSshGuestCommands } from './commands/ssh-guest.js';
 import { registerOrderCommands } from './commands/orders.js';
 import { registerCloudPlatformCommands } from './commands/cloud-platform.js';
 import { registerUpdateCommands } from './commands/updates.js';
+import { registerCompletionCommand } from './commands/completion.js';
 
-const CLI_VERSION = '0.3.1';
+const CLI_VERSION = '0.3.2';
 
 export function buildProgram(): Command {
   const program = new Command();
@@ -51,6 +52,7 @@ export function buildProgram(): Command {
   registerUpdateCommands(program);
   registerAccountCommand(program);
   registerVersionCommand(program, CLI_VERSION);
+  registerCompletionCommand(program);
 
   return program;
 }

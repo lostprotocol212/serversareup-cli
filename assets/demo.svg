@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="310" viewBox="0 0 880 310" role="img" aria-label="sau instances list -o table">
+  <rect width="880" height="310" rx="12" fill="#0d1117" stroke="#30363d"/>
+  <rect width="880" height="36" rx="12" fill="#161b22"/>
+  <rect y="24" width="880" height="12" fill="#161b22"/>
+  <circle cx="22" cy="18" r="6" fill="#ff5f56"/><circle cx="42" cy="18" r="6" fill="#ffbd2e"/><circle cx="62" cy="18" r="6" fill="#27c93f"/>
+  <text x="86" y="23" fill="#8b949e" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13">sau instances list -o table</text>
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13.5">
+    <text x="24" y="64" fill="#7ee787">$ sau instances list -o table</text>
+    <text x="24" y="94" fill="#8b949e">ID             NAME            STATUS    PUBLICIP         SELECTEDOS</text>
+    <text x="24" y="117" fill="#30363d">──────────────────────────────────────────────────────────────────────</text>
+    <text x="24" y="140" fill="#3fb950">ins_9a8f12b    prod-api-01     RUNNING   203.0.113.42     ubuntu-24.04</text>
+    <text x="24" y="163" fill="#3fb950">ins_3c7e20d    mc-smp-main     RUNNING   203.0.113.88     paper-1.21.4</text>
+    <text x="24" y="186" fill="#58a6ff">$ sau completion zsh &gt;&gt; ~/.zshrc</text>
+  </g>
+</svg>

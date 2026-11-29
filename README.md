@@ -1,10 +1,16 @@
-# @serversareup/cli (`v0.3.0`)
+# @serversareup/cli (`v0.3.2`)
 
 [![Servers Are Up Status](https://serversareup.com/api/badges/status)](https://serversareup.com/status)
 [![Cloud VPS — US KVM Compute](https://serversareup.com/api/badges/cloud-vps)](https://serversareup.com/pricing)
 [![MCP Ready — 195 Tools](https://serversareup.com/api/badges/mcp-ready)](https://serversareup.com/mcp)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Official terminal CLI (`sau` `v0.3.0`) for [Servers Are Up](https://serversareup.com) — wrapping the public **v1 REST API** across KVM servers, orders, snapshots, backups, **Global Update Orchestration & Rollback**, **SAU Resource Manager**, **Managed Cloud Storage Hosted via Microsoft Azure**, Multi-Model Cloud Databases, Secrets Vault, Cloud Identity, OCI Container Registry, Cloud SIEM, and `139` Cloud & Managed SaaS services across `16` families.
+Official terminal CLI (`sau` `v0.3.2`) for [Servers Are Up](https://serversareup.com) — wrapping the public **v1 REST API** across KVM servers, orders, snapshots, backups, **Global Update Orchestration & Rollback**, **SAU Resource Manager**, **Managed Cloud Storage Hosted via Microsoft Azure**, Multi-Model Cloud Databases, Secrets Vault, Cloud Identity, OCI Container Registry, Cloud SIEM, and `139` Cloud & Managed SaaS services across `16` families.
+
+```bash
+# Generate tab completions for your shell
+sau completion bash   # or zsh | fish | pwsh
+```
 
 ## Installation & Authentication
 

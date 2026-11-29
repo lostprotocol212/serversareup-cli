@@ -1,4 +1,9 @@
 node_modules/
 dist/
+coverage/
 *.tgz
-.env*
+*.sarif
+.DS_Store
+.env
+.env.*
+!.env.example

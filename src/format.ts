@@ -2,6 +2,14 @@
  * Output formatting utilities for the CLI
  */
 
+export function shouldUseColor(opts?: { noColor?: boolean; env?: NodeJS.ProcessEnv; isTTY?: boolean }): boolean {
+  if (opts?.noColor) return false;
+  const env = opts?.env ?? process.env;
+  if (env.NO_COLOR !== undefined && env.NO_COLOR !== '') return false;
+  if (env.FORCE_COLOR !== undefined && env.FORCE_COLOR !== '0' && env.FORCE_COLOR !== '') return true;
+  return opts?.isTTY ?? Boolean(process.stdout.isTTY);
+}
+
 export function formatJson(data: unknown): string {
   return JSON.stringify(data, null, 2);
 }
