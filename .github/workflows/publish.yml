@@ -39,7 +39,7 @@ jobs:
       - run: npm run typecheck
       - run: npm pack --dry-run
       - run: node dist/index.js --version
-      - run: node dist/index.js --help > /dev/null
+      - run: node dist/index.js --help
 
   publish:
     if: github.event_name == 'release'
