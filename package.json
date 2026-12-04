@@ -56,7 +56,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "commander": "^13.0.0"
+    "commander": "^15.1.0"
   },
   "devDependencies": {
     "tsx": "^4.19.0",
